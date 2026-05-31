@@ -1,0 +1,37 @@
+# =============================================
+# Docker Compose — Development Overrides
+# =============================================
+# This file is automatically loaded with docker-compose.yml
+# Usage: docker compose up -d
+#
+# To use ONLY production config:
+#   docker compose -f docker-compose.yml up -d
+# =============================================
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    # Override CMD for development with hot-reload
+    command: >
+      uvicorn app.main:app
+      --host 0.0.0.0
+      --port 8000
+      --reload
+      --log-level debug
+    volumes:
+      - ./app:/app/app  # Mount source code for hot-reload
+    ports:
+      - "8000:8000"     # Expose API port directly for debugging
+    environment:
+      - DEBUG=true
+      - LOG_LEVEL=DEBUG
+
+  db:
+    ports:
+      - "5432:5432"     # Expose DB port for local tools (pgAdmin, DBeaver)
+
+  redis:
+    ports:
+      - "6379:6379"     # Expose Redis port for local tools (RedisInsight)
